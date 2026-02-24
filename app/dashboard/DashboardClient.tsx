@@ -109,9 +109,12 @@ export function DashboardClient({
             className="text-sm text-slate-600 hover:text-slate-800"
             onClick={async (e) => {
               e.preventDefault();
-              const { createClient } = await import("@/lib/supabase/client");
-              await createClient().auth.signOut();
-              window.location.href = "/";
+              try {
+                const { createClient } = await import("@/lib/supabase/client");
+                await createClient().auth.signOut();
+              } finally {
+                window.location.href = "/";
+              }
             }}
           >
             Sign out
