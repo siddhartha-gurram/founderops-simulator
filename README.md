@@ -1,6 +1,12 @@
-# FounderOps Simulator
+## FounderOps Simulator
 
 A persistent decision system that models operational tradeoffs in an early-stage SaaS company. Each step represents one business quarter: you set price, hiring, and salary; the server runs the economic model and persists state; the UI displays results. Built with Next.js 14 (App Router), Supabase (Auth + Postgres), and TailwindCSS.
+
+### For take‑home reviewers
+
+- **Tech stack**: Next.js 14 (App Router), TypeScript, Supabase (Auth + Postgres), TailwindCSS.
+- **Core flow**: sign up → dashboard → choose decisions per quarter → advance quarter via API → see updated metrics and runway.
+- **Secrets**: Supabase URL and anon key live only in `.env.local`, which is git‑ignored and not committed.
 
 ## Where to review first
 
