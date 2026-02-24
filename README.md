@@ -2,39 +2,54 @@
 
 ## Overview
 FounderOps Simulator is a single-player, turn-based startup operations simulator.  
-Each turn represents one business quarter. The user chooses pricing, hiring, and salary decisions. The server executes a deterministic economic model, persists the resulting company state, and the UI displays financial performance and runway.
+Each turn represents one business quarter. The player makes pricing, hiring, and compensation decisions, and the server executes a deterministic economic model to update the company’s financial state.
 
-The goal is to demonstrate clear architecture, server-authoritative state transitions, and reproducible setup rather than complex UI.
+The purpose of this project is not visual polish but to demonstrate system design, server-authoritative state transitions, and reproducible setup.
+
+Core flow:
+Sign up → Dashboard → Submit quarterly decisions → Server runs simulation → Updated metrics and runway displayed
+
+---
 
 ## Tech Stack
 - Next.js 14 (App Router, TypeScript)
-- Supabase (Auth + Postgres)
+- Supabase (Authentication + PostgreSQL)
 - TailwindCSS
 
-## Core Architecture
+---
+
+## Architecture
+
 The system is **server-authoritative**.
 
-The client collects decisions only.  
-All business logic runs on the server (`/api/advance-quarter`), which:
-1. Loads the current game state
-2. Executes the simulation model
-3. Persists state and history
-4. Returns updated metrics
+The client collects user decisions only.  
+All business logic executes on the server via:
 
-The simulation itself is isolated in `lib/simulation.ts` as a pure function (no database or framework dependencies).
+`POST /api/advance-quarter`
+
+The endpoint:
+1. Loads the current game state from the database
+2. Runs the simulation model
+3. Persists updated state
+4. Stores quarter history
+5. Returns updated metrics
+
+The simulation model is isolated in `lib/simulation.ts` as a pure function with no database or framework dependencies.
 
 Key files:
-- `lib/simulation.ts` — quarter simulation model
+- `lib/simulation.ts` — deterministic quarter model
 - `app/api/advance-quarter/route.ts` — state transition endpoint
 - `ARCHITECTURE.md` — detailed system explanation
 
+---
+
 ## Running Locally (Quick Setup)
 
-1. Create a Supabase project at https://supabase.com
-2. In Supabase → SQL Editor, run the SQL in:
+1. Create a Supabase project: https://supabase.com
+2. In Supabase → SQL Editor, run:
    `supabase/migrations/001_schema.sql`
 
-3. From Supabase → Project Settings → API, copy:
+3. In Supabase → Project Settings → API, copy:
    - Project URL
    - anon public key
 
@@ -52,11 +67,42 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=YOUR_ANON_KEY
 npm install  
 npm run dev
 
-Open http://localhost:3000 and sign up.
+Then open http://localhost:3000 and sign up.
 
-## Tradeoffs
-The implementation prioritizes correctness and clarity over visual complexity.  
-Visualization is intentionally minimal (grid office and table history). Charts, realtime sync, and multiplayer behavior were intentionally excluded to keep the system focused on state modeling and API design.
+---
+
+## What Was Built
+- Email/password authentication
+- Persistent per-user game state
+- Server-side simulation model
+- Quarter history tracking
+- Financial dashboard (cash, revenue, net income, headcount, runway)
+- Office visualization (role-based grid)
+
+---
+
+## Tradeoffs (Intentional Descoping)
+To stay within the intended scope, the implementation prioritizes clarity and correctness over UI complexity.
+
+The following were intentionally excluded:
+- charts and analytics libraries
+- real-time updates
+- multiplayer state
+- animations or complex graphics
+- background jobs or scheduling
+
+A simple table and grid visualization were used instead to focus on API design and state modeling.
+
+---
+
+## Known Limitations
+- The economic model is intentionally simplified and deterministic.
+- Assumes a single active game per user.
+- No concurrency protection beyond normal session usage.
+- No deployment configuration (local development focused).
+- Authentication uses default Supabase behavior (no customized email templates or password recovery flows).
+
+---
 
 ## Additional Documentation
 - `ARCHITECTURE.md` — system design decisions
